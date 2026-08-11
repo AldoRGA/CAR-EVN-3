@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Asistencia de Grupo - CAR</title>
+  <!-- FontAwesome para los íconos de navegación -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Tu hoja de estilos principal -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR / HEADER -->
+  <header class="main-header">
+    <div class="header-left">
+      <button class="menu-toggle" aria-label="Abrir menú">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="logo">
+        <img src="{{ url_for('static', filename='img/logo_car.png') }}" alt="Logo CAR">
+      </div>
+    </div>
+    <button class="btn-logout" onclick="window.location.href='/'">Salir</button>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-container">
+
+    <!-- MENÚ LATERAL / SIDEBAR -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li class="active">
+          <a href="#"><img src="{{ url_for('static', filename='img/logo_negro_car_sin_fondo.png') }}" width="25" height="13" class="sidebar-icon" alt=""> Asistencias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/calendario.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Gestión Académica</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/reloj.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Asignación de Grupos</a>
+        </li>
+        <li>
+          <a href="#"><i class="fa-solid fa-pen-to-square"></i> Servicio Social</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/mochila.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Estancias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/lista.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Exámenes</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL (Ocupa todo el ancho) -->
+    <main class="main-content main-content-full">
+
+      <section class="card">
+        
+        <!-- Título y Navegación de Meses -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h1 class="card-title" style="font-size: 24px; margin: 0;">Grupo {{ nombre_grupo }}</h1>
+          
+          <!-- Controles de Flechas y Mes -->
+          <div style="display: flex; align-items: center; gap: 20px; font-size: 18px; font-weight: bold; background: #f8f9fa; padding: 5px 15px; border-radius: 8px; border: 1px solid #ccc;">
+            <a href="/admin/editar_grupo?id_asignacion={{ id_asignacion_seleccionada }}&mes={{ prev_mes }}&anio={{ prev_anio }}" style="color: #17a2b8; text-decoration: none;">
+              <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            <span style="min-width: 140px; text-align: center;">{{ nombre_mes_actual }}</span>
+            <a href="/admin/editar_grupo?id_asignacion={{ id_asignacion_seleccionada }}&mes={{ next_mes }}&anio={{ next_anio }}" style="color: #17a2b8; text-decoration: none;">
+              <i class="fa-solid fa-chevron-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Formulario que envuelve la tabla y los botones -->
+        <form action="/admin/guardar_matriz" method="POST" id="form-matriz">
+          <input type="hidden" name="id_asignacion" value="{{ id_asignacion_seleccionada }}">
+          <input type="hidden" name="mes" value="{{ mes_actual }}">
+          <input type="hidden" name="anio" value="{{ anio_actual }}">
+
+          <!-- Tabla Sábana de Asistencias con Scroll Horizontal y Vertical -->
+          <div class="table-responsive grid-attendance-container">
+            <table class="custom-table table-grid-attendance">
+              <thead>
+                <tr>
+                  <th class="sticky-col">ALUMNOS</th>
+                  <!-- Días dinámicos inyectados por Python -->
+                  {% for dia in dias_del_mes %}
+                    <th>{{ dia.day }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                
+                <!-- Ciclo por cada alumno de la base de datos -->
+                {% for alumno in alumnos %}
+                <tr>
+                  <td class="sticky-col student-cell">{{ alumno.matricula }} - {{ alumno.nombre }}</td>
+                  
+                  <!-- Ciclo para las celdas de asistencia -->
+                  {% for dia in dias_del_mes %}
+                    {% set estado = matriz_asistencia.get(alumno.id, {}).get(dia.fecha, '') %}
+                    
+                    <td>
+                      <input type="text" 
+                             name="estado_{{ alumno.id }}_{{ dia.fecha }}" 
+                             value="{{ estado }}" 
+                             maxlength="1"
+                             class="cell-input 
+                                    {% if estado == 'F' %} text-danger 
+                                    {% elif estado == 'J' or estado == 'R' %} text-warning 
+                                    {% elif estado == 'A' %} text-success {% endif %}">
+                    </td>
+                  {% endfor %}
+                </tr>
+                {% else %}
+                <tr>
+                  <!-- Mensaje por si el grupo no tiene alumnos -->
+                  <td colspan="100%" style="text-align: center; padding: 20px;">No hay alumnos inscritos en este grupo.</td>
+                </tr>
+                {% endfor %}
+                
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Botones de Acción inferior -->
+          <div class="actions-row-right" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+            
+            <!-- Botón Izquierdo: Dispara la ventana amarilla de borrar -->
+            <button type="button" class="btn-success" style="background-color: #dc3545;" onclick="document.getElementById('modalConfirmarBorrado').style.display='flex'">
+              <i class="fa-solid fa-trash"></i> Borrar Mes
+            </button>
+            
+            <!-- Botones Derechos: Navegación y Guardado -->
+            <div>
+              <button type="button" class="btn-success" style="background-color: #009640;" onclick="window.location.href='/admin'">Regresar</button>
+              <button type="button" class="btn-success btn-cancel" style="background-color: #dc3545;" onclick="window.location.reload();">Cancelar</button>
+              <button type="submit" class="btn-success">Guardar</button>
+            </div>
+          </div>
+          
+        </form>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- VENTANA EMERGENTE: CONFIRMAR BORRADO DEL MES -->
+  <div class="modal-fondo" id="modalConfirmarBorrado" style="display: none;">
+    <div class="modal-caja modal-warning">
+      <div class="modal-titulo">
+        <i class="fa-solid fa-triangle-exclamation"></i> ADVERTENCIA
+      </div>
+      
+      <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 10px 0; font-weight: bold;">
+        ¿Estás seguro de borrar todo el mes de {{ nombre_mes_actual }}?
+      </p>
+      <p style="font-size: 15px; color: #444; margin: 0 0 20px 0;">
+        Esta acción eliminará permanentemente todos los registros (asistencias, faltas y justificaciones) de este grupo durante el mes seleccionado. No se puede deshacer.
+      </p>
+      
+      <!-- Formulario independiente para mandar el borrado a Python -->
+      <form action="/admin/borrar_mes" method="POST" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;">
+        <input type="hidden" name="id_asignacion" value="{{ id_asignacion_seleccionada }}">
+        <input type="hidden" name="mes" value="{{ mes_actual }}">
+        <input type="hidden" name="anio" value="{{ anio_actual }}">
+        
+        <button type="button" class="btn-cerrar-modal" style="background-color: #6c757d; margin-top: 0;" onclick="document.getElementById('modalConfirmarBorrado').style.display='none'">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-cerrar-modal" style="background-color: var(--warning-color); margin-top: 0;">
+          Sí, Borrar Todo
+        </button>
+      </form>
+      
+    </div>
+  </div>
+
+  <!-- JavaScript para la funcionalidad del Menú -->
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+  </script>
+</body>
+</html>
+
+
+/*
+Esta última pantalla (la de sábana o matriz panorámica de asistencias) funciona como una hoja de cálculo tipo Excel integrada directamente en el navegador.
+
+Te explico cómo se comporta tanto en el diseño (frontend) como en su interacción futura con el sistema:
+
+1. Comportamiento Visual e Interactivo (Frontend)
+Scroll Panorámico: Como son muchos días del mes (1, 2, 3... 30), la tabla permite desplazarse de forma horizontal sin deformar el resto de la interfaz ni salirse de la pantalla.
+
+Columna Fija (Sticky Column): Al hacer scroll hacia la derecha para ver los últimos días del mes, la primera columna (con el número y nombre del alumno A1, A2, etc.) se queda congelada a la izquierda. Así nunca pierdes de vista a qué alumno le estás modificando la asistencia.
+
+Celdas Editables: Cada casilla de asistencia es un cuadro de texto pequeño (.cell-input). Al dar clic sobre uno, puedes teclear directamente la letra del estado (por ejemplo: A para Asistencia, F para Falta, J para Justificante o R para Retardo).
+
+Indicadores Visuales por Color: Las faltas (F) se resaltan automáticamente en rojo y los justificantes (J) en amarillo para identificar rápidamente los focos rojos de un alumno.
+
+2. Flujo de Usuario en la Aplicación
+Entrada desde Control Escolar: El usuario llega a esta vista tras seleccionar un grupo específico (por ejemplo, GDS01) en el menú desplegable de la pantalla de Administrativos.
+
+Edición Masiva: Permite al personal administrativo corregir o actualizar múltiples asistencias de golpe en lugar de ir alumno por alumno.
+
+Acciones:
+
+Guardar: Lee todas las casillas modificadas y envía los cambios para actualizar el historial de asistencia del grupo.
+
+Cancelar: Descarta las modificaciones hechas en la matriz y regresa a la pantalla anterior de Control Escolar.
+*/

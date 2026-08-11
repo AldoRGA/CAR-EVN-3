@@ -1,0 +1,712 @@
+/* ==========================================================================
+   1. VARIABLES Y CONFIGURACIÓN GLOBAL
+   ========================================================================== */
+:root {
+  /* Paleta de colores */
+  --primary-green: #01804E;      /* Verde institucional para la barra lateral/header */
+  --accent-green: #009640;       /* Verde para botones de confirmar/guardar */
+  --accent-red: #E30613;         /* Rojo para salir/regresar */
+  --bg-light: #ffffff;           /* Fondo principal de la app */
+  --white: #ffffff;
+  --text-dark: #1D1D1B;
+  --text-muted: #666666;
+  --border-color: #009640;
+  --table-stripe: #f8f9fa;
+  --warning-color: #FFED00; /* Color de advertencia para alertas */
+
+  /* Tipografías institucionales */
+  --font-main: 'Franklin Gothic Book', 'ITC Franklin Gothic', Arial, sans-serif;
+  --font-heading: 'Franklin Gothic Heavy', 'ITC Franklin Gothic Heavy', 'Arial Black', sans-serif;
+  
+  --border-radius: 8px;
+  --sidebar-width: 240px;
+  --header-height: 60px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  font-size: 14px; /* Texto de Cuerpo base */
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   TIPOGRAFÍAS Y ENCABEZADOS (MANUAL DE ESTILO)
+   ========================================================================== */
+h1 {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+h2, .card-title, .card-title-inline {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+h3, .subcard-title, .student-name {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* Texto general / Cuerpo */
+p, label, input, select, button, .sidebar-menu li a {
+  font-family: var(--font-main);
+  font-size: 14px;
+}
+
+/* Texto de Datos (Tablas y Spans descriptivos) */
+.custom-table, 
+.custom-table th, 
+.custom-table td,
+.student-info,
+.detail-list,
+.box-label,
+.box-value,
+.file-hint {
+  font-family: var(--font-main);
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   2. HEADER / BARRA SUPERIOR
+   ========================================================================== */
+.main-header {
+  height: var(--header-height);
+  background-color: var(--primary-green);
+  border-bottom: 3px solid var(--primary-green);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.menu-toggle {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--white);
+}
+
+.logo img {
+  height: 40px;
+}
+
+.btn-logout {
+  background-color: var(--accent-red);
+  color: var(--white);
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-logout:hover {
+  background-color: #c9302c;
+}
+
+/* ==========================================================================
+   3. ESTRUCTURA PRINCIPAL (LAYOUT)
+   ========================================================================== */
+.app-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Menú Lateral */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--primary-green);
+  color: var(--white);
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease-in-out;
+}
+
+.sidebar.collapsed {
+  width: 0;
+  padding: 20px 0;
+  overflow: hidden;
+}
+
+.sidebar-menu {
+  list-style: none;
+}
+
+.sidebar-menu li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: var(--white);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.sidebar-menu li a:hover,
+.sidebar-menu li.active a {
+  background-color: rgba(255, 255, 255, 0.15);
+  font-weight: bold;
+}
+
+.sidebar-icon {
+  object-fit: contain;
+}
+
+/* Área de Contenido */
+.main-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 320px 1fr; /* Columna izquierda fija, derecha flexible */
+  gap: 20px;
+}
+
+.content-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ==========================================================================
+   4. COMPONENTES: TARJETAS (CARDS)
+   ========================================================================== */
+.card {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.card-title {
+  color: var(--text-dark);
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+/* Resumen del Alumno */
+.profile-card {
+  text-align: center;
+}
+
+.user-avatar-img {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 10px auto;
+  display: block;
+}
+
+.student-name {
+  margin-bottom: 5px;
+}
+
+.student-info {
+  color: var(--text-muted);
+}
+
+.attendance-box {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  margin-top: 15px;
+  padding: 8px;
+  text-align: center;
+}
+
+.box-label {
+  display: block;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.box-value {
+  font-weight: bold;
+}
+
+/* ==========================================================================
+   5. COMPONENTES: FORMULARIOS Y BOTONES
+   ========================================================================== */
+.form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group.row-group {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-group label {
+  color: var(--text-muted);
+}
+
+.form-control {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+/* Dropzone / Carga de archivos */
+.file-upload-zone {
+  border: 2px dashed var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  text-align: center;
+  background-color: #fafafa;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.file-hint {
+  display: block;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-danger {
+  background-color: var(--accent-red);
+  color: var(--white);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-success {
+  background-color: var(--accent-green);
+  color: var(--white);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   6. COMPONENTES: TABLAS Y LISTAS
+   ========================================================================== */
+.detail-list p {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+}
+
+.detail-list p:last-child {
+  border-bottom: none;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 25px;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Espaciado amplio y alineación para las celdas */
+.custom-table th,
+.custom-table td {
+  padding: 20px 20px;
+  border: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.custom-table th {
+  background-color: #e9ecef;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.custom-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.custom-table tbody tr:nth-child(even) {
+  background-color: var(--table-stripe);
+}
+
+.custom-table tbody tr:hover {
+  background-color: #e2e6ea;
+}
+
+/* ==========================================================================
+   7. ESTILOS ESPECÍFICOS: VISTA DOCENTES
+   ========================================================================== */
+.card-header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.card-title-inline {
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.controls-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.controls-group .form-control {
+  width: auto !important;
+  min-width: 180px;
+}
+
+.observations-section {
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.subcard-title {
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.observations-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.observations-row input {
+  flex: 1;
+}
+
+.observations-row .btn-success {
+  white-space: nowrap;
+}
+
+
+/*=======================================================================================================
+ Botones de acción dentro de la tabla de justificantes */
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.btn-action:hover {
+  opacity: 0.85;
+}
+
+/* Ver archivo (Gris/Azul neutro) */
+.btn-file {
+  background-color: #6c757d;
+  color: var(--white);
+}
+
+/* Aceptar (Verde) */
+.btn-success-icon {
+  background-color: var(--accent-green);
+  color: var(--white);
+}
+
+/* Rechazar (Rojo) */
+.btn-danger-icon {
+  background-color: var(--accent-red);
+  color: var(--white);
+}
+
+
+
+/*
+=============================================================================
+Tabla Control Escolar, modificar asistencias
+=============================================================================
+*/
+
+/* Layout a 1 sola columna para tablas panorámicas */
+.main-content-full {
+  grid-template-columns: 1fr !important;
+}
+
+/* Sábana de asistencias */
+.grid-attendance-container {
+  max-height: 60vh;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.table-grid-attendance th,
+.table-grid-attendance td {
+  padding: 6px 8px;
+  text-align: center;
+  min-width: 36px;
+}
+
+/* Columna de nombres de alumnos fija a la izquierda */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background-color: var(--white);
+  z-index: 2;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+  min-width: 150px !important;
+  text-align: left !important;
+}
+
+.table-grid-attendance th.sticky-col {
+  background-color: #e9ecef;
+  z-index: 3;
+}
+
+/* Inputs interactivos dentro de las celdas de la tabla */
+.cell-input {
+  width: 28px;
+  height: 28px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.cell-input:focus {
+  outline: 2px solid var(--primary-green);
+  border-color: transparent;
+}
+
+.text-danger { color: var(--accent-red); }
+.text-warning { color: #f0ad4e; }
+
+/* Fila de botones alineada a la derecha */
+.actions-row-right {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.btn-cancel {
+  background-color: var(--primary-green); /* Mismo verde institucional del mockup */
+}
+
+/* ==========================================================================
+   8. VENTANAS EMERGENTES (MODALES NATIVOS)
+   ========================================================================== */
+/* Fondo oscuro que cubre toda la pantalla */
+.modal-fondo {
+  display: flex;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+/* La caja del mensaje (Cuadrada y con borde completo) */
+.modal-caja {
+  padding: 30px 40px;
+  border-radius: 0; /* 0 = Completamente cuadrado */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  text-align: left;
+  min-width: 350px;
+  border: 4px solid transparent; /* Borde en los 4 lados */
+  font-family: var(--font-main); 
+}
+
+/* Estilos de ÉXITO: Borde verde, fondo verde claro */
+.modal-success { 
+  border-color: var(--primary-green); 
+  background-color: #eaf5f0; 
+}
+
+/* Estilos de ERROR: Borde rojo, fondo rojo claro */
+.modal-error { 
+  border-color: var(--accent-red); /* Cambia esto a #0000FF si prefieres el borde azul */
+  background-color: #fde8e9; 
+}
+
+.modal-titulo {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+}
+
+
+
+/* Títulos con los colores fuertes para contrastar */
+.modal-success .modal-titulo { color: var(--primary-green); }
+.modal-error .modal-titulo { color: var(--accent-red); }
+
+/* Botón de cerrar (también cuadrado para combinar) */
+.btn-cerrar-modal {
+  margin-top: 20px;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 0; 
+  color: var(--white);
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+.modal-success .btn-cerrar-modal { background-color: var(--accent-green); }
+.modal-error .btn-cerrar-modal { background-color: var(--accent-red); }
+
+
+/* Estilos de ADVERTENCIA: Borde naranja/amarillo, fondo amarillo claro */
+.modal-warning { 
+  border-color: var(--warning-color); 
+  background-color: #cfccb0; 
+}
+.modal-warning .modal-titulo { color: var(--warning-color); }
+.modal-warning .btn-cerrar-modal { background-color: var(--warning-color); }
+
+
+/* Estilos de CONFIRMACIÓN: Borde amarillo, fondo amarillo claro */
+.modal-info { 
+  border-color: var(--warning-color); 
+  background-color: #cfccb0; 
+}
+.modal-info .modal-titulo { 
+  color: var(--warning-color); 
+}
+.modal-info .btn-confirmar-modal { 
+  background-color: var(--warning-color); 
+  color: var(--white, white); 
+  border: none; 
+  padding: 10px 25px; 
+  border-radius: 0; /* Modificado a 0 para mantener el estilo cuadrado */
+  cursor: pointer; 
+  font-weight: bold;
+  font-size: 14px;
+}
+/* Efecto hover usando un filtro para oscurecer la variable dinámicamente */
+.modal-info .btn-confirmar-modal:hover { 
+  filter: brightness(0.9); 
+}
+/*========================================================================
+ Estilos personalizados para la OBSERVACIÓN (Basado en accent-green) 
+========================================================================*/
+
+.modal-observacion { 
+  border-color: var(--accent-green); 
+  background-color: #eaf5f0; 
+}
+.modal-observacion .modal-titulo { 
+  color: var(--accent-green); 
+}
+.modal-observacion .btn-cerrar-modal { 
+  background-color: var(--accent-green);
+  color: var(--white, white); 
+}
+/* Efecto hover oscureciendo la variable */
+.modal-observacion .btn-cerrar-modal:hover { 
+  filter: brightness(0.9); 
+}
+
+/* ==========================================================================
+   9. VISTA ADMINISTRATIVA (SÁBANA DE ASISTENCIA)
+   ========================================================================== */
+/* Contenedor con scroll horizontal y vertical */
+.grid-attendance-container {
+  max-width: 100%;
+  max-height: 600px;
+  overflow: auto; /* Habilita el scroll */
+  border: 1px solid #ccc;
+}
+
+/* Congelar la primera columna */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background-color: var(--white, #ffffff);
+  z-index: 2; /* Mantiene el nombre por encima de las celdas al hacer scroll */
+  border-right: 2px solid #ddd;
+  min-width: 180px;
+}
+
+/* Congelar también el encabezado de la primera columna para que no se pierda al bajar */
+thead th.sticky-col {
+  z-index: 3; 
+}
+
+/* Estilo de los inputs editables en la tabla */
+.cell-input {
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  text-transform: uppercase;
+  border: 1px solid transparent; /* Borde invisible por defecto */
+  border-radius: 4px;
+  font-weight: bold;
+  font-family: inherit;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+/* Borde sutil al hacer hover o enfocar la celda */
+.cell-input:hover, .cell-input:focus {
+  border-color: #17a2b8;
+  outline: none;
+  background-color: #f8f9fa;
+}
+
+/* Colores para los estados (A, F, J, R) */
+.text-danger { color: var(--accent-red, #dc3545); } /* Falta */
+.text-warning { color: var(--warning-color, #f0ad4e); } /* Justificante / Retardo */
+.text-success { color: var(--accent-green, #28a745); } /* Asistencia */

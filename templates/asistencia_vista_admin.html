@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Asistencia - Administrativo</title>
+  <!-- FontAwesome para los íconos de navegación y acciones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Tu hoja de estilos principal -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR / HEADER -->
+  <header class="main-header">
+    <div class="header-left">
+      <button class="menu-toggle" aria-label="Abrir menú">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="logo">
+        <img src="{{ url_for('static', filename='img/logo_car.png') }}" alt="Logo CAR">
+      </div>
+    </div>
+    <button class="btn-logout">Salir</button>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-container">
+
+    <!-- MENÚ LATERAL / SIDEBAR -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li class="active">
+          <a href="#"><img src="{{ url_for('static', filename='img/logo_negro_car_sin_fondo.png') }}" width="20" height="20" class="sidebar-icon" alt="">Asistencias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/calendario.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Gestión Académica</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/reloj.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Asignación de Grupos</a>
+        </li>
+        <li>
+          <a href="#"><i class="fa-solid fa-pen-to-square"></i> Servicio Social</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/mochila.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Estancias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/lista.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Exámenes</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- COLUMNA IZQUIERDA: Nombre empleado -->
+      <div class="content-column">
+        
+        <section class="card profile-card">
+          <h2 class="card-title">Resumen empleado</h2>
+          <div class="profile-avatar">
+            <img src="{{ url_for('static', filename='img/usuario.svg') }}" alt="Avatar Administrativo" class="user-avatar-img">
+            </div>
+          <h3 class="student-name">{{ admin['nombre'] }}</h3>
+          <p class="student-info">NE: <span>{{ admin['matricula_empleado'] }}</span></p>
+        </section>
+
+      </div>
+
+      <!-- COLUMNA DERECHA: Editar Asistencias y Justificantes -->
+      <div class="content-column">
+        
+        <!-- Tarjeta 1: Editar Asistencias -->
+        <!-- TARJETA DE CONTROL ESCOLAR: Selección de grupo a editar -->
+        <section class="card">
+          <h2 class="card-title">Edición Masiva de Asistencias</h2>
+          <p style="color: #666; margin-bottom: 15px;">Selecciona un grupo para modificar registros de asistencia pasados.</p>
+          
+          <!-- Este formulario manda al administrador a la nueva pantalla -->
+          <form action="/admin/editar_grupo" method="GET" id="form-abrir-sabana" onsubmit="return validarSeleccionGrupo(event)">
+            <div class="controls-group" style="display: flex; gap: 15px; max-width: 500px;">
+              
+              <!-- Le quitamos el "required" y le agregamos el id="select-grupo" -->
+              <select name="id_asignacion" id="select-grupo" class="form-control">
+                <option value="">Seleccionar Materia / Grupo</option>
+                {% for clase in clases_activas %}
+                  <option value="{{ clase.id_asignacion }}">
+                    {{ clase.materia }} ({{ clase.nombre_grupo }})
+                  </option>
+                {% endfor %}
+              </select>
+              
+              <button type="submit" class="btn-success">
+                <i class="fa-solid fa-table-cells"></i> Abrir Lista
+              </button>
+              
+            </div>
+          </form>
+        </section>
+
+        <!-- Tarjeta 2: Justificantes -->
+        <section class="card">
+          <h2 class="card-title">Justificantes</h2>
+          
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Grupo</th>
+                  <th>Matrícula</th>
+                  <th>Motivo</th>
+                  <th>Días a justificar</th>
+                  <th style="text-align: center;">Archivo</th>
+                  <th style="text-align: center;">Aceptar</th>
+                  <th style="text-align: center;">Rechazar</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for justif in justificantes %}
+                <tr>
+                  <td>{{ justif['nombre'] }}</td>
+                  <td>{{ justif['nombre_grupo'] }}</td>
+                  <td>{{ justif['matricula_empleado'] }}</td>
+                  <td>{{ justif['motivo'] }}</td>
+                  <td style="font-size: 12px;">Del {{ justif['fecha_inicio'] }} <br> al {{ justif['fecha_fin'] }}</td>
+                  <td style="text-align: center;">
+                    <!-- Aquí enlazamos el botón con el archivo PDF real de la carpeta archivos -->
+                    <a href="{{ url_for('static', filename='archivos/' ~ justif['ruta_archivo']) }}" target="_blank" class="btn-action btn-file" title="Ver Archivo">
+                      <i class="fa-solid fa-file-pdf"></i>
+                    </a>
+                  </td>
+                  <td style="text-align: center;">
+                    <!-- Formulario para APROBAR -->
+                    <form action="/procesar_justificante/{{ justif['id_justificante'] }}/aprobar" method="POST" style="display:inline;">
+                      <button type="submit" class="btn-action btn-success-icon" title="Aceptar Justificante">
+                        <i class="fa-solid fa-check"></i>
+                      </button>
+                    </form>
+                  </td>
+                  <td style="text-align: center;">
+                    <!-- Formulario para RECHAZAR -->
+                    <form action="/procesar_justificante/{{ justif['id_justificante'] }}/rechazar" method="POST" style="display:inline;">
+                      <button type="submit" class="btn-action btn-danger-icon" title="Rechazar Justificante">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% else %}
+                <!-- Mensaje por si no hay justificantes pendientes -->
+                <tr>
+                  <td colspan="8" style="text-align: center; color: #666;">No hay justificantes pendientes por revisar.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- JavaScript para la funcionalidad del Menú -->
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+  </script>
+
+
+
+
+<!-- VENTANA EMERGENTE (MODAL) -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="modal-fondo" id="miVentanaEmergente">
+          <div class="modal-caja modal-{{ category }}">
+            <div class="modal-titulo">
+              {% if category == 'success' %} ÉXITO {% else %} ERROR {% endif %}
+            </div>
+            <p style="font-size: 16px; color: #1D1D1B; margin: 0;">{{ message }}</p>
+            <button class="btn-cerrar-modal" onclick="document.getElementById('miVentanaEmergente').style.display='none'">
+              Aceptar
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+
+
+<!-- VENTANA EMERGENTE: ERROR DE SELECCIÓN -->
+  <div class="modal-fondo" id="modalErrorGrupo" style="display: none;">
+    <div class="modal-caja modal-error">
+      <div class="modal-titulo">
+        ERROR
+      </div>
+      <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 10px 0;">
+        No has seleccionado un grupo.
+      </p>
+      <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 15px 0;">
+        Por favor, elige una materia y grupo de la lista antes de abrir la sábana de asistencias.
+      </p>
+      <button class="btn-cerrar-modal" type="button" onclick="document.getElementById('modalErrorGrupo').style.display='none'">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- SCRIPT DE VALIDACIÓN -->
+  <script>
+    function validarSeleccionGrupo(event) {
+      const select = document.getElementById('select-grupo');
+      
+      // Si la opción seleccionada es la que está vacía ("")
+      if (select.value === "") {
+        event.preventDefault(); // Detiene el envío del formulario
+        document.getElementById('modalErrorGrupo').style.display = 'flex'; // Muestra tu ventana roja
+        return false;
+      }
+      return true; // Si todo está bien, permite que se envíe a Python
+    }
+  </script>
+
+
+
+</body>
+</html>

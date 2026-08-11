@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Asistencia - Docentes</title>
+  <!-- FontAwesome para los íconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Hoja de estilos -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css', v=5) }}">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR / HEADER -->
+  <header class="main-header">
+    <div class="header-left">
+      <button class="menu-toggle" aria-label="Abrir menú">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="logo">
+        <img src="{{ url_for('static', filename='img/logo_car.png') }}" alt="Logo CAR">
+      </div>
+    </div>
+    <button class="btn-logout" onclick="window.location.href='/'">Salir</button>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-container">
+
+    <!-- MENÚ LATERAL / SIDEBAR -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li class="active">
+          <a href="#"><img src="{{ url_for('static', filename='img/logo_negro_car_sin_fondo.png') }}" width="20" height="20" class="sidebar-icon" alt="">Asistencias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/calendario.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Gestión Académica</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/reloj.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Asignación de Grupos</a>
+        </li>
+        <li>
+          <a href="#"><i class="fa-solid fa-pen-to-square"></i> Servicio Social</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/mochila.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Estancias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/lista.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Exámenes</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- COLUMNA IZQUIERDA: Resumen del Docente -->
+      <div class="content-column">
+        <section class="card profile-card">
+          <h2 class="card-title">Resumen del docente</h2>
+          <div class="profile-avatar">
+            <img src="{{ url_for('static', filename='img/usuario.svg') }}" alt="Avatar del docente" class="user-avatar-img">
+          </div>
+          <h3 class="student-name">{{ docente['nombre'] }}</h3>
+          <p class="student-info">NE: <span>{{ docente['matricula_empleado'] }}</span></p>
+
+          <div class="attendance-box">
+            <span class="box-label">Grupos Asignados</span>
+            <div class="box-value">
+              {% for clase in clases %}
+                {{ clase['nombre_grupo'] }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUMNA DERECHA: Control de Asistencias -->
+      <div class="content-column">
+        
+        <section class="card">
+          
+          <!-- FILTRO DINÁMICO DE MATERIA Y FECHA -->
+          <div class="card-header-controls">
+            <h2 class="card-title-inline">Control de asistencias</h2>
+            
+            <form action="/docente" method="GET" id="form-grupo">
+              <div class="controls-group">
+                <select name="id_asignacion" class="form-control select-inline" onchange="document.getElementById('form-grupo').submit();">
+                  <option value="">Seleccionar Materia / Grupo</option>
+                  {% for clase in clases %}
+                    <option value="{{ clase['id_asignacion'] }}" {% if id_asignacion_seleccionada|string == clase['id_asignacion']|string %}selected{% endif %}>
+                      {{ clase['materia'] }} ({{ clase['nombre_grupo'] }})
+                    </option>
+                  {% endfor %}
+                </select>
+                
+                <input type="date" name="fecha" class="form-control date-inline" id="fecha_pase_lista" value="{{ fecha_calendario }}" onchange="document.getElementById('form-grupo').submit();">
+              </div>
+            </form>
+          </div>
+
+          <!-- TABLA DINÁMICA DE ALUMNOS (PASE DE LISTA) -->
+          {% if id_asignacion_seleccionada %}
+
+            <!-- Formulario principal con Alerta de Confirmación -->
+            <form action="/guardar_asistencia" method="POST" id="form-asistencia" >
+              
+              <input type="hidden" name="id_asignacion" value="{{ id_asignacion_seleccionada }}">
+              <input type="hidden" name="fecha" id="hidden_fecha">
+
+              <div class="table-responsive" style="margin-top: 15px;">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Matrícula</th>
+                      <th>Estado de Asistencia</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for alumno in alumnos %}
+                    <tr>
+                      <td>{{ alumno['nombre'] }}</td>
+                      <td>{{ alumno['matricula_empleado'] }}</td>
+                      <td>
+                        <!-- Si ya pasó lista, bloqueamos los selectores -->
+                        <select class="form-control" name="estado_{{ alumno['id_alumno'] }}" {% if ya_paso_lista %}disabled{% endif %}>
+                          <option value="asistencia">Asistencia</option>
+                          <option value="falta">Falta</option>
+                          <option value="retardo">Retardo</option>
+                        </select>
+                      </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                      <td colspan="3" style="text-align: center; padding: 20px;">No hay alumnos inscritos en este grupo.</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Sección: Reportes y observaciones -->
+              <div class="observations-section">
+                <h3 class="subcard-title">Reportes y observaciones para el grupo</h3>
+                <div class="observations-row">
+                  <input type="text" name="observaciones" class="form-control" placeholder="Ingresa una observación general (Opcional)" {% if ya_paso_lista %}disabled{% endif %}>
+                  
+                  <!-- Lógica de botones y bloqueos -->
+                  {% if es_fin_de_semana %}
+                    <button type="button" class="btn-success" style="background-color: #ccc; cursor: not-allowed;" disabled>
+                      Día No Hábil
+                    </button>
+                  {% elif ya_paso_lista %}
+                    <button type="button" class="btn-success" style="background-color: #ccc; cursor: not-allowed;" disabled>
+                      Asistencia Bloqueada
+                    </button>
+                  {% else %}
+                    <!-- Este botón ahora abre el modal en lugar de enviar directamente -->
+                    <button type="button" class="btn-success" onclick="document.getElementById('hidden_fecha').value = document.getElementById('fecha_pase_lista').value; document.getElementById('modalConfirmacion').style.display='flex';">
+                      Guardar Asistencia
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+
+            </form>
+          {% else %}
+            <div style="text-align: center; padding: 40px; color: #666;">
+              <i class="fa-solid fa-hand-pointer" style="font-size: 24px; margin-bottom: 10px;"></i>
+              <p>Selecciona una materia en el menú superior para cargar la lista de alumnos.</p>
+            </div>
+          {% endif %}
+
+        </section>
+
+        <!-- SÁBANA DE ASISTENCIA: HISTORIAL DETALLADO -->
+        {% if id_asignacion_seleccionada %}
+        <section class="card" style="margin-top: 20px;">
+          
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h2 class="card-title" style="margin: 0;">Sábana de Asistencia (Últimos 10 días)</h2>
+            
+            <div class="nav-fechas">
+              {% if hay_mas_anteriores %}
+                <a href="?id_asignacion={{ id_asignacion_seleccionada }}&offset={{ offset + 10 }}&fecha={{ fecha_calendario }}" class="btn-action" style="text-decoration: none; padding: 5px 15px; border: 1px solid #ccc; border-radius: 4px; color: #333;">
+                  <i class="fa-solid fa-chevron-left"></i> Anteriores
+                </a>
+              {% else %}
+                <span style="padding: 5px 15px; color: #aaa; cursor: not-allowed;"><i class="fa-solid fa-chevron-left"></i> Anteriores</span>
+              {% endif %}
+
+              {% if hay_mas_recientes %}
+                <a href="?id_asignacion={{ id_asignacion_seleccionada }}&offset={{ offset - 10 }}&fecha={{ fecha_calendario }}" class="btn-action" style="text-decoration: none; padding: 5px 15px; border: 1px solid #ccc; border-radius: 4px; color: #333; margin-left: 10px;">
+                  Siguientes <i class="fa-solid fa-chevron-right"></i>
+                </a>
+              {% else %}
+                <span style="padding: 5px 15px; color: #aaa; cursor: not-allowed; margin-left: 10px;">Siguientes <i class="fa-solid fa-chevron-right"></i></span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="custom-table" style="font-size: 13px;">
+              <thead>
+                <tr>
+                  <th style="min-width: 150px;">Nombre</th>
+                  {% for fecha in fechas_historial %}
+                    <th style="text-align: center; min-width: 70px;">{{ fecha.strftime('%d-%b') if fecha.strftime else fecha }}</th>
+                  {% else %}
+                    <th style="text-align: center; color: #666;">Sin registros</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for id_alumno, datos in matriz_asistencia.items() %}
+                <tr>
+                  <td><strong>{{ datos['nombre'] }}</strong></td>
+                  {% for fecha in fechas_historial %}
+                    <td style="text-align: center; font-size: 16px;">
+                      {% set estado = datos['asistencias'].get(fecha) %}
+                      
+                      {% if estado == 'asistencia' %}
+                        <i class="fa-solid fa-check" style="color: var(--accent-green);" title="Asistencia"></i>
+                      {% elif estado == 'falta' %}
+                        <i class="fa-solid fa-xmark" style="color: var(--accent-red);" title="Falta"></i>
+                      {% elif estado == 'retardo' %}
+                        <i class="fa-solid fa-clock" style="color: #f0ad4e;" title="Retardo"></i>
+                      {% else %}
+                        <span style="color: #ccc;">-</span>
+                      {% endif %}
+                    </td>
+                  {% endfor %}
+                  {% if not fechas_historial %}
+                    <td style="text-align: center;">-</td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        {% endif %}
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript para la funcionalidad del Menú -->
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+  </script>
+
+  <!-- VENTANA EMERGENTE DE ADVERTENCIA (Solo aparece si ya se pasó lista) -->
+  {% if ya_paso_lista %}
+    <div class="modal-fondo" id="modalAdvertencia">
+      <div class="modal-caja modal-warning">
+        <div class="modal-titulo">
+          ADVERTENCIA
+        </div>
+        <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 10px 0;">
+          Ya se registró la asistencia para este día.
+        </p>
+        <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 15px 0;">
+          El sistema no permite realizar modificaciones a listas de días anteriores.
+        </p>
+        <p style="font-size: 13px; color: #666; margin: 0; padding: 10px; background-color: rgba(255,255,255,0.5); border-radius: 4px;">
+          Cualquier corrección debe solicitarse directamente a <strong>Control Escolar</strong> o con el personal administrativo.
+        </p>
+        <button class="btn-cerrar-modal" onclick="document.getElementById('modalAdvertencia').style.display='none'">
+          Entendido
+        </button>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- VENTANA EMERGENTE: FIN DE SEMANA -->
+  {% if es_fin_de_semana %}
+    <div class="modal-fondo" id="modalFinSemana" style="display: flex;">
+      <!-- Se cambió modal-warning por modal-error para usar tus estilos rojos -->
+      <div class="modal-caja modal-error">
+        <div class="modal-titulo">
+          DÍA NO HÁBIL
+        </div>
+        <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 10px 0;">
+          Has seleccionado un fin de semana.
+        </p>
+        <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 15px 0;">
+          El sistema no permite registrar asistencia en días sábados o domingos.
+        </p>
+        <button class="btn-cerrar-modal" onclick="document.getElementById('modalFinSemana').style.display='none'">
+          Entendido
+        </button>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- VENTANA EMERGENTE: CONFIRMACIÓN DE ENVÍO -->
+  <div class="modal-fondo" id="modalConfirmacion" style="display: none;">
+    <div class="modal-caja modal-info">
+      <div class="modal-titulo">
+        CONFIRMAR ASISTENCIA
+      </div>
+      <p style="font-size: 16px; color: #1D1D1B; margin: 0 0 10px 0; font-weight: bold;">
+        ¿Estás seguro de enviar la asistencia?
+      </p>
+      <p style="font-size: 15px; color: #444; margin: 0 0 15px 0;">
+        Revisa que los datos sean correctos. Una vez guardados, no podrás modificarlos desde esta pantalla.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
+        <button class="btn-cerrar-modal" onclick="document.getElementById('modalConfirmacion').style.display='none'">
+          Cancelar
+        </button>
+        <!-- Al darle clic a "Sí", ejecutamos el envío del formulario usando JavaScript -->
+        <button class="btn-confirmar-modal" onclick="document.getElementById('form-asistencia').submit();">
+          Sí, Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

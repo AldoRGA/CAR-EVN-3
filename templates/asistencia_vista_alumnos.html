@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumen del Alumno - CAR</title>
+  <!-- FontAwesome para los íconos de navegación -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Tu hoja de estilos principal -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR / HEADER -->
+  <header class="main-header">
+    <div class="header-left">
+      <button class="menu-toggle" aria-label="Abrir menú">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="logo">
+        <!-- Ruta del logo -->
+        <img src="{{ url_for('static', filename='img/logo_car.png') }}" alt="Logo CAR">
+      </div>
+    </div>
+    <button class="btn-logout">Salir</button>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="app-container">
+
+    <!-- MENÚ LATERAL / SIDEBAR -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/logo_negro_car_sin_fondo.png') }}" width="20" height="20" class="sidebar-icon" alt="">Asistencias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/calendario.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Gestión Académica</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/reloj.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Asignación de Grupos</a>
+        </li>
+        <li>
+          <a href="#"><i class="fa-solid fa-pen-to-square"></i> Servicio Social</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/mochila.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Estancias</a>
+        </li>
+        <li>
+          <a href="#"><img src="{{ url_for('static', filename='img/lista.svg') }}" width="20" height="20" class="sidebar-icon" alt=""> Exámenes</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- COLUMNA IZQUIERDA: Resumen y Justificante -->
+      <div class="content-column">
+        
+        <!-- Tarjeta: Resumen del Alumno -->
+        <section class="card profile-card">
+          <h2 class="card-title">Resumen del alumno</h2>
+          <div class="profile-avatar">
+            <img src="{{ url_for('static', filename='img/usuario.svg') }}" alt="Avatar del alumno" class="user-avatar-img">
+          </div>
+          <h3 class="student-name">{{ alumno['nombre'] }}</h3>
+          <p class="student-info">Matrícula: <span>{{ alumno['matricula_empleado'] }}</span></p>
+          
+          <!-- Variable actualizada -->
+          <p class="student-info">Grupo: <span>{{ nombre_grupo }}</span></p>
+
+          <div class="attendance-box">
+            <span class="box-label">Total asistencias</span>
+            
+            <!-- Variable de Jinja2 actualizada en lugar del texto fijo -->
+            <div class="box-value">{{ porcentaje_total }}%</div>
+          </div>
+        </section>
+
+        <!-- Tarjeta: Justificar Falta -->
+        <section class="card">
+          <h2 class="card-title">Justificar falta</h2>
+  
+         
+    
+    <!-- ... (Formulario) ... -->
+  
+          <!-- El enctype="multipart/form-data" es OBLIGATORIO para subir archivos -->
+          <form action="/subir_justificante" method="POST" enctype="multipart/form-data">
+    
+            <div class="form-group row-group">
+              <label>Desde:</label>
+              <input type="date" name="fecha_inicio" class="form-control" >
+            </div>
+    
+            <div class="form-group row-group">
+              <label>Hasta:</label>
+              <input type="date" name="fecha_fin" class="form-control" >
+            </div>
+
+            <!-- Reemplazamos el Dropzone visual por un input de archivo real -->
+            <div class="form-group" style="margin-bottom: 15px;">
+              <label>Importar justificante (PDF):</label>
+              <input type="file" name="archivo_pdf" class="form-control" accept=".pdf"  style="padding: 5px;">
+              <span class="file-hint">Tamaño máximo: 5MB</span>
+            </div>
+
+            <div class="form-group">
+              <label for="motivo">Motivo:</label>
+              <input type="text" name="motivo" id="motivo" class="form-control" placeholder="Ej. Cita médica" >
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-danger" onclick="window.location.href='/alumno'">Regresar</button>
+              <button type="submit" class="btn-success">Guardar</button>
+            </div>
+    
+          </form>
+        </section>
+
+      </div>
+
+      <!-- COLUMNA DERECHA: Detalle y Desglose -->
+      <div class="content-column">
+        
+        <!-- Tarjeta: Detalle de Asistencia -->
+        <section class="card">
+          <h2 class="card-title">Detalle de asistencia</h2>
+          <div class="detail-list">
+            <!-- Totales dinámicos calculados en Python -->
+            <p><strong>Asistencias Totales:</strong> <span>{{ total_asistencias }}</span></p>
+            <p><strong>Faltas Totales:</strong> <span>{{ total_faltas }}</span></p>
+    
+            <!-- Lógica de colores para el estatus -->
+            <p><strong>Estatus de Justificante:</strong> 
+              {% if estatus_justificante == 'aprobado' %}
+                <span style="color: var(--accent-green); font-weight: bold; text-transform: uppercase;">Aprobado</span>
+              {% elif estatus_justificante == 'rechazado' %}
+                <span style="color: var(--accent-red); font-weight: bold; text-transform: uppercase;">Rechazado</span>
+              {% elif estatus_justificante == 'pendiente' %}
+                <span style="color: #f0ad4e; font-weight: bold; text-transform: uppercase;">Pendiente</span>
+              {% else %}
+                <span style="color: var(--text-muted);">{{ estatus_justificante }}</span>
+              {% endif %}
+            </p>
+          </div>
+        </section>
+
+        <!-- Tarjeta: Desglose por Materias -->
+        <section class="card">
+          <h2 class="card-title">Desglose de faltas por materias</h2>
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Materia</th>
+                  <th>Docente</th>
+                  <th>Asistencia</th>
+                  <th>Faltas</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Iniciamos el bucle de Jinja2 -->
+                {% for materia in materias %}
+                <tr>
+                  <td>{{ materia['materia'] }}</td>
+                  
+                  <!-- Se reemplazó el texto estático por la variable de la BD -->
+                  <td>{{ materia['docente'] }}</td> 
+    
+                  <!-- Lógica básica para el porcentaje (Asistencias / (Asistencias + Faltas)) -->
+                  {% set total_clases = materia['asistencias'] + materia['faltas'] %}
+                  {% if total_clases > 0 %}
+                    {% set porcentaje = (materia['asistencias'] / total_clases * 100) | round(0) %}
+                    <td>{{ porcentaje }}%</td>
+                  {% else %}
+                    <td>0%</td>
+                  {% endif %}
+    
+                  <td>{{ materia['faltas'] }}</td>
+                </tr>
+                {% endfor %}
+                <!-- Fin del bucle -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- SECCIÓN: Historial Detallado del Alumno -->
+    <section class="card" style="margin-top: 20px;">
+      <h2 class="card-title">Últimos registros de asistencia</h2>
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Materia</th>
+              <th>Estado</th>
+              <th style="text-align: center;">Nota del Docente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for registro in historial %}
+            <tr>
+              <!-- Mostramos la fecha y materia -->
+              <td><strong>{{ registro['fecha'] }}</strong></td>
+              <td>{{ registro['materia'] }}</td>
+              
+              <!-- Color dinámico para el estado -->
+              <td>
+                {% if registro['estado'] == 'asistencia' %}
+                  <span style="color: var(--accent-green); font-weight: bold;"><i class="fa-solid fa-check"></i> Asistencia</span>
+                {% elif registro['estado'] == 'falta' %}
+                  <span style="color: var(--accent-red); font-weight: bold;"><i class="fa-solid fa-xmark"></i> Falta</span>
+                {% elif registro['estado'] == 'retardo' %}
+                  <span style="color: #f0ad4e; font-weight: bold;"><i class="fa-solid fa-clock"></i> Retardo</span>
+                {% endif %}
+              </td>
+              
+              <!-- Columna de Observación (Solo aparece ícono si hay texto) -->
+              <td style="text-align: center;">
+                {% if registro['observaciones'] and registro['observaciones'].strip() != '' %}
+                  <button onclick="abrirObservacionAlumno('{{ registro['observaciones'] }}')" style="background: none; border: none; cursor: pointer; font-size: 20px; color: var(--accent-green);" title="Ver mensaje del docente">
+                    <img src="{{ url_for('static', filename='img/lista.svg') }}" alt="Ver Nota" width="28" height="28">
+                  </button>
+                {% else %}
+                  <span style="color: #ccc;">-</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; padding: 20px; color: #666;">Aún no tienes registros de asistencia en el sistema.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+<!-- JavaScript para la funcionalidad del Menú -->
+  <script>
+    // Seleccionamos el botón y el menú lateral
+    const menuToggle = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    // Escuchamos el clic en el botón de hamburguesa
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+  </script>
+
+
+<!-- VENTANA EMERGENTE (MODAL) -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        
+        <div class="modal-fondo" id="miVentanaEmergente">
+          <div class="modal-caja modal-{{ category }}">
+            
+            <div class="modal-titulo">
+              {% if category == 'success' %} ÉXITO {% else %} ERROR {% endif %}
+            </div>
+            
+            <p style="font-size: 16px; color: #1D1D1B; margin: 0;">{{ message }}</p>
+            
+            <!-- Botón que oculta el fondo oscuro -->
+            <button class="btn-cerrar-modal" onclick="document.getElementById('miVentanaEmergente').style.display='none'">
+              Aceptar
+            </button>
+            
+          </div>
+        </div>
+
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  
+
+  <!-- VENTANA EMERGENTE: OBSERVACIÓN PARA EL ALUMNO -->
+  <div class="modal-fondo" id="modalObservacionAlumno" style="display: none;">
+    <div class="modal-caja modal-observacion">
+      <div class="modal-titulo">
+        NOTA DEL DOCENTE
+      </div>
+      
+      <!-- El script de abajo meterá el texto de la base de datos justo aquí -->
+      <p id="textoObservacion" style="font-size: 15px; color: #1D1D1B; margin: 10px 0 20px 0; background: rgba(255,255,255,0.5); padding: 15px; border-left: 4px solid var(--accent-green);">
+      </p>
+      
+      <button class="btn-cerrar-modal" onclick="document.getElementById('modalObservacionAlumno').style.display='none'">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Inyecta el texto exacto de la base de datos y despliega la ventana
+    function abrirObservacionAlumno(texto) {
+      document.getElementById('textoObservacion').innerText = texto;
+      document.getElementById('modalObservacionAlumno').style.display = 'flex';
+    }
+  </script>
+
+</body>
+
+</html>
